@@ -1,0 +1,23 @@
+
+name: TTD Announcement Monitor
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Supabase monitor
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          MONITOR_SECRET: ${{ secrets.MONITOR_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "${SUPABASE_URL}/functions/v1/monitor-ttd-announcements" \
+            --header "Content-Type: application/json" \
+            --header "x-monitor-secret: ${MONITOR_SECRET}" \
+            --data '{"trigger":"github-actions"}'
